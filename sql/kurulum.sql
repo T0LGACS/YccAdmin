@@ -41,3 +41,17 @@ CREATE TABLE IF NOT EXISTS `sa_mutes` (
   KEY `player_steamid_2` (`player_steamid`,`status`,`server_id`,`duration`),
   KEY `player_steamid_3` (`player_steamid`,`type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Oyuncu giriş-çıkış kaydı (Giris.cs, 2026-11-19). Eklenti açılışta kendisi de oluşturur.
+CREATE TABLE IF NOT EXISTS `ycc_giris` (
+  id bigint NOT NULL AUTO_INCREMENT,
+  port smallint unsigned NOT NULL,
+  steamid bigint unsigned NOT NULL,
+  isim varchar(128) DEFAULT NULL,
+  giris datetime NOT NULL,
+  cikis datetime DEFAULT NULL,
+  sure int DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY giris (giris),
+  KEY steamid (steamid)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

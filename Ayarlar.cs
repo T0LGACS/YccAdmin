@@ -15,6 +15,8 @@ public class Ayarlar : BasePluginConfig
     [JsonPropertyName("WorkshopHaritalar")] public Dictionary<string, ulong> WorkshopHaritalar { get; set; } = new();
     [JsonPropertyName("Haritalar")] public List<string> Haritalar { get; set; } = new();
     [JsonPropertyName("On")] public string On { get; set; } = "{RED}[YCC]{DEFAULT}";
+    // Oyuncu giriş-çıkışları ycc_giris tablosuna yazılır (Giris.cs; panelde aylık/yıllık oyuncu sayısı)
+    [JsonPropertyName("GirisKaydi")] public bool GirisKaydi { get; set; } = true;
 }
 
 public class VeritabaniAyar

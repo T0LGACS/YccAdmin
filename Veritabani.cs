@@ -111,4 +111,43 @@ public class Veritabani(VeritabaniAyar a, int sunucuId)
             await k.ExecuteNonQueryAsync();
         }
     }
+
+    // ---- Giriş-çıkış kaydı (Giris.cs, 2026-11-19): aylık/yıllık oyuncu sayısı için. IP tutulmaz. Zamanlar UTC.
+    public const string GirisTablosu = @"CREATE TABLE IF NOT EXISTS ycc_giris (
+  id bigint NOT NULL AUTO_INCREMENT,
+  port smallint unsigned NOT NULL,
+  steamid bigint unsigned NOT NULL,
+  isim varchar(128) DEFAULT NULL,
+  giris datetime NOT NULL,
+  cikis datetime DEFAULT NULL,
+  sure int DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY giris (giris),
+  KEY steamid (steamid)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+    public async Task GirisKur(int port)
+    {
+        await using var c = await Ac();
+        await using (var k = Komut(c, GirisTablosu)) await k.ExecuteNonQueryAsync();
+        // Sunucu çökünce ya da kapanınca açık kalan oturumlar: çıkış zamanı bilinmiyor, süre boş bırakılır
+        await using var k2 = Komut(c, "UPDATE ycc_giris SET cikis = giris WHERE port = @p AND cikis IS NULL", ("@p", port));
+        await k2.ExecuteNonQueryAsync();
+    }
+
+    public async Task<long> GirisAc(int port, ulong steamId, string isim)
+    {
+        await using var c = await Ac();
+        await using var k = Komut(c, "INSERT INTO ycc_giris (port, steamid, isim, giris) VALUES (@p, @s, @i, UTC_TIMESTAMP())",
+            ("@p", port), ("@s", steamId), ("@i", isim.Length > 128 ? isim[..128] : isim));
+        await k.ExecuteNonQueryAsync();
+        return k.LastInsertedId;
+    }
+
+    public async Task GirisKapat(long id)
+    {
+        await using var c = await Ac();
+        await using var k = Komut(c, "UPDATE ycc_giris SET cikis = UTC_TIMESTAMP(), sure = TIMESTAMPDIFF(SECOND, giris, UTC_TIMESTAMP()) WHERE id = @id AND cikis IS NULL", ("@id", id));
+        await k.ExecuteNonQueryAsync();
+    }
 }

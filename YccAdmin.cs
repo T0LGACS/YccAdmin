@@ -27,6 +27,7 @@ public partial class YccAdmin : BasePlugin, IPluginConfig<Ayarlar>
         KomutlarKur();
         TusMenuKur();
         MenuKur();
+        GirisKur(hotReload);
     }
 
     // ---- ortak yardımcılar
