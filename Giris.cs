@@ -11,18 +11,28 @@ public partial class YccAdmin
 {
     private readonly Dictionary<ulong, long> _oturum = new();   // SteamID → açık satırın id'si (veritabanı yazınca dolar)
     private readonly HashSet<ulong> _bekleyen = new();          // satırı henüz yazılmamış girişler
-    private int _port;
+    private bool _hazir;
+
+    // Port oyuncu girdiği anda okunur: eklenti yüklenirken FFA/AWP'de hostport henüz 27015 (varsayılan) görünüyordu ve
+    // bütün girişler AIM'e yazılıyordu (2026-11-19, sunucu sahibi panelde fark etti)
+    private static int Port() => ConVar.Find("hostport")?.GetPrimitiveValue<int>() ?? 0;
 
     private void GirisKur(bool hotReload)
     {
         if (!Config.GirisKaydi) return;
-        _port = ConVar.Find("hostport")?.GetPrimitiveValue<int>() ?? 0;
-        var port = _port;
-        Arka("giriş tablosu", async () =>
+        // Tablo ve açık kalan oturumlar ilk harita açılınca (port o zaman doğru); eklenti sonradan yüklendiyse hemen
+        void Hazirla()
         {
-            await _db.GirisKur(port);
-            if (hotReload) Server.NextFrame(() => { foreach (var p in Utilities.GetPlayers().Where(Gercek)) GirisAc(p); });
-        });
+            if (_hazir) return; _hazir = true;
+            var port = Port();
+            Arka("giriş tablosu", async () =>
+            {
+                await _db.GirisKur(port);
+                Server.NextFrame(() => { foreach (var p in Utilities.GetPlayers().Where(Gercek)) GirisAc(p); });
+            });
+        }
+        RegisterListener<Listeners.OnMapStart>(_ => Hazirla());
+        if (hotReload) Hazirla();
 
         RegisterEventHandler<EventPlayerConnectFull>((e, _) =>
         {
@@ -40,7 +50,8 @@ public partial class YccAdmin
     {
         var sid = p.SteamID;
         if (sid == 0 || _oturum.ContainsKey(sid) || !_bekleyen.Add(sid)) return;
-        var isim = p.PlayerName; var port = _port;
+        var isim = p.PlayerName; var port = Port();
+        if (port == 0) { _bekleyen.Remove(sid); return; }
         Arka("giriş kaydı", async () =>
         {
             var id = await _db.GirisAc(port, sid, isim);
