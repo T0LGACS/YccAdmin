@@ -112,7 +112,7 @@ public partial class YccAdmin
     // Menü de bunu kullanır
     public void Banla(CCSPlayerController? p, CCSPlayerController hedef, int dk, string sebep)
     {
-        string isim = hedef.PlayerName, ip = Metin.IpYalin(hedef.IpAddress), adminAd = Ad(p);
+        string isim = hedef.PlayerName, ip = Metin.IpYalin(hedef.IpAddress), adminAd = Ad(p, sebep);
         ulong sid = hedef.SteamID, adminId = Id(p);
         At(hedef, $"Banlandin ({Metin.Sure(dk)}). Sebep: {sebep}");
         Duyur($"{{LIGHTRED}}{isim}{{DEFAULT}}, {adminAd} tarafından {{RED}}{Metin.Sure(dk)}{{DEFAULT}} banlandı. Sebep: {sebep}");
@@ -127,7 +127,7 @@ public partial class YccAdmin
         if (!SureUygun(p, info, dk)) return;
         var cevrimici = Utilities.GetPlayerFromSteamId(sid);
         if (Gercek(cevrimici)) { Banla(p, cevrimici!, dk, sebep); return; }
-        string adminAd = Ad(p); ulong adminId = Id(p);
+        string adminAd = Ad(p, sebep); ulong adminId = Id(p);
         Arka("ban kaydı", async () => await _db.BanEkle(null, sid, null, adminId, adminAd, sebep, dk));
         Cevap(p, info, $"{{GREEN}}{sid} {Metin.Sure(dk)} banlandı. Sebep: {sebep}");
     }

@@ -33,6 +33,8 @@ public partial class YccAdmin : BasePlugin, IPluginConfig<Ayarlar>
     // ---- ortak yardımcılar
 
     private static string Ad(CCSPlayerController? p) => p?.PlayerName ?? "Konsol";
+    // YccSupheli otomatik banı konsoldan "[Supheli] ..." sebebiyle atar (2026-12-10: sohbette "Konsol" değil bu yazsın)
+    private static string Ad(CCSPlayerController? p, string sebep) => p == null && sebep.StartsWith("[Supheli]") ? "Hile koruma sistemi" : Ad(p);
     private static ulong Id(CCSPlayerController? p) => p?.SteamID ?? 0;
     private static bool Gercek(CCSPlayerController? p) => p != null && p.IsValid && !p.IsBot && !p.IsHLTV;
 
